@@ -1494,3 +1494,95 @@ def test_37_migration_idempotency_and_unconfigured_admin_ui(
     at.sidebar.button(key="nav_admin_login").click().run(timeout=20)
     assert not at.exception
     assert any("No admin password is configured" in w.value for w in at.warning)
+
+
+def test_38_pdf_page_counter_and_ui_smoke(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Verify PDF page counter validation edge cases and headless New Print Request UI uploader flow."""
+    import io
+    from pypdf import PdfWriter
+    from streamlit.testing.v1 import AppTest
+    from pdf_utils import MAX_UPLOAD_MB, count_pdf_pages
+
+    # 1. Valid 3-page PDF returns 3
+    writer = PdfWriter()
+    for _ in range(3):
+        writer.add_blank_page(width=200, height=200)
+    buf = io.BytesIO()
+    writer.write(buf)
+    assert count_pdf_pages(buf.getvalue()) == 3
+
+    # 2. Empty bytes, non-PDF bytes, and truncated %PDF header raise ValueError
+    for bad_data in (b"", b"plain text file", b"%PDF-1.7\n%%truncated"):
+        with pytest.raises(ValueError):
+            count_pdf_pages(bad_data)
+
+    # 3. Data over 5 MB raises ValueError
+    oversized = b"%PDF-1.7\n" + (b"0" * (MAX_UPLOAD_MB * 1024 * 1024))
+    with pytest.raises(ValueError):
+        count_pdf_pages(oversized)
+
+    # 4. Encrypted PDF raises ValueError
+    enc_writer = PdfWriter()
+    enc_writer.add_blank_page(width=200, height=200)
+    enc_writer.encrypt("campus-secret")
+    enc_buf = io.BytesIO()
+    enc_writer.write(enc_buf)
+    with pytest.raises(ValueError):
+        count_pdf_pages(enc_buf.getvalue())
+
+    # 5. Headless AppTest smoke on New Print Request (uploader state & reset without Session State warnings)
+    db_file = tmp_path / "pdf_ui.db"
+    init_db(db_path=db_file, seed_demo=True)
+    monkeypatch.setenv("PRINTFLOW_DB_PATH", str(db_file))
+    monkeypatch.setenv("PRINTFLOW_ADMIN_PASSWORD", "pdf-ui-pass")
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app.py"))
+    at.run(timeout=20)
+    at.sidebar.button(key="nav_new_request").click().run(timeout=20)
+    assert not at.exception
+    assert not any("Session State API" in w.value for w in at.warning)
+    assert at.number_input(key="req_pages").value == 10
+
+    # Uploading a valid 3-page PDF auto-fills Document Name and Number of Pages once per file
+    at.file_uploader(key="req_pdf_uploader_0").upload(
+        "DBMS_Notes.pdf", buf.getvalue(), "application/pdf"
+    ).run(timeout=20)
+    assert not at.exception
+    assert at.text_input(key="req_document_name").value == "DBMS_Notes.pdf"
+    assert at.number_input(key="req_pages").value == 3
+    assert any("Detected 3 page(s)" in s.value for s in at.success)
+
+    # Subsequent manual edits are NOT overwritten on rerun
+    at.text_input(key="req_document_name").set_value("Edited_Notes.pdf")
+    at.number_input(key="req_pages").set_value(7)
+    at.run(timeout=20)
+    assert not at.exception
+    assert at.text_input(key="req_document_name").value == "Edited_Notes.pdf"
+    assert at.number_input(key="req_pages").value == 7
+
+    # Invalid PDF shows friendly error; clearing uploader removes signature & message
+    at.file_uploader(key="req_pdf_uploader_0").upload(
+        "broken.pdf", b"%PDF-1.7\nbad", "application/pdf"
+    ).run(timeout=20)
+    assert not at.exception
+    assert len(at.error) >= 1
+    at.file_uploader(key="req_pdf_uploader_0").clear().run(timeout=20)
+    assert "req_upload_sig" not in at.session_state
+    assert "req_upload_info" not in at.session_state
+
+    # Submitting and clicking "New Request" disables uploader then increments req_upload_ver & resets state
+    at.text_input(key="req_student_name").set_value("PDF Tester")
+    at.text_input(key="req_roll_number").set_value("CS2024777")
+    at.button(key="confirm_print_btn").click().run(timeout=20)
+    assert not at.exception
+    assert at.session_state["request_submitted"] is True
+    assert at.file_uploader(key="req_pdf_uploader_0").disabled is True
+
+    at.button(key="new_request_reset_btn").click().run(timeout=20)
+    assert not at.exception
+    assert at.session_state["req_upload_ver"] == 1
+    assert "req_upload_sig" not in at.session_state
+    assert "req_upload_info" not in at.session_state
+    assert at.number_input(key="req_pages").value == 10

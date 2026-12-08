@@ -8,7 +8,8 @@ import sqlite3
 import streamlit as st
 
 from database import create_print_job, list_public_active_and_ready_jobs
-from pricing import PAPER_SIZES, PRINT_MODES, PRINT_SIDES, calculate_print_cost
+from pdf_utils import MAX_UPLOAD_MB, count_pdf_pages
+from pricing import MAX_PAGES_PER_JOB, PAPER_SIZES, PRINT_MODES, PRINT_SIDES, calculate_print_cost
 from queue_logic import (
     build_active_queue,
     estimate_wait_from_active_queue,
@@ -29,6 +30,8 @@ NEW_REQUEST_INPUT_KEYS = (
     "req_print_mode",
     "req_paper_size",
     "req_print_sides",
+    "req_upload_sig",
+    "req_upload_info",
 )
 
 
@@ -141,6 +144,51 @@ def render_new_print_request_page(settings: dict[str, float]) -> None:
                 f"<span>Printing Configuration</span></div>",
                 unsafe_allow_html=True,
             )
+            st.session_state.setdefault("req_pages", 10)
+            upload_ver = int(st.session_state.get("req_upload_ver", 0))
+            with st.expander("Upload document to auto-fill name and pages (optional)", expanded=False):
+                uploaded_file = st.file_uploader(
+                    f"Upload PDF (max {MAX_UPLOAD_MB} MB)",
+                    type=["pdf"],
+                    key=f"req_pdf_uploader_{upload_ver}",
+                    disabled=is_submitted,
+                )
+                if uploaded_file is not None:
+                    file_sig = f"{uploaded_file.name}:{uploaded_file.size}"
+                    if st.session_state.get("req_upload_sig") != file_sig:
+                        try:
+                            found_pages = count_pdf_pages(uploaded_file.getvalue())
+                            st.session_state["req_pages"] = min(found_pages, MAX_PAGES_PER_JOB)
+                            st.session_state["req_document_name"] = uploaded_file.name[:120]
+                            st.session_state["req_upload_sig"] = file_sig
+                            if found_pages > MAX_PAGES_PER_JOB:
+                                st.session_state["req_upload_info"] = (
+                                    "warning",
+                                    f"Detected {found_pages} pages; capped at {MAX_PAGES_PER_JOB}. "
+                                    "Please split large documents into separate print requests.",
+                                )
+                            else:
+                                st.session_state["req_upload_info"] = (
+                                    "success",
+                                    f"Detected {found_pages} page(s) from '{uploaded_file.name[:80]}'.",
+                                )
+                        except ValueError as exc:
+                            st.session_state["req_upload_sig"] = file_sig
+                            st.session_state["req_upload_info"] = ("error", str(exc))
+
+                    upload_info = st.session_state.get("req_upload_info")
+                    if upload_info:
+                        info_kind, info_msg = upload_info
+                        if info_kind == "success":
+                            st.success(info_msg)
+                        elif info_kind == "warning":
+                            st.warning(info_msg)
+                        elif info_kind == "error":
+                            st.error(info_msg)
+                else:
+                    st.session_state.pop("req_upload_sig", None)
+                    st.session_state.pop("req_upload_info", None)
+
             document_name = st.text_input(
                 "Document Name *",
                 max_chars=120,
@@ -153,8 +201,7 @@ def render_new_print_request_page(settings: dict[str, float]) -> None:
                     st.number_input(
                         "Number of Pages *",
                         min_value=1,
-                        max_value=2000,
-                        value=10,
+                        max_value=MAX_PAGES_PER_JOB,
                         step=1,
                         key="req_pages",
                     )
@@ -275,6 +322,7 @@ def render_new_print_request_page(settings: dict[str, float]) -> None:
                 st.session_state["request_submitted"] = False
                 for input_key in NEW_REQUEST_INPUT_KEYS:
                     st.session_state.pop(input_key, None)
+                st.session_state["req_upload_ver"] = int(st.session_state.get("req_upload_ver", 0)) + 1
                 st.rerun()
         st.caption(
             "Submitting generates a unique Ticket ID and a one-time 6-digit Pickup PIN for secure tracking and collection."
