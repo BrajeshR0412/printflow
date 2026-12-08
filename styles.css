@@ -1,0 +1,655 @@
+/* PrintFlow SaaS Design System (uses local system UI fonts for instant offline/cloud first paint) */
+
+:root {
+    --pf-navy: #243B8A;
+    --pf-indigo: #4563D9;
+    --pf-bg: #F7F8FC;
+    --pf-card: #FFFFFF;
+    --pf-green: #15803D;
+    --pf-amber: #E5A000;
+    --pf-red: #B91C1C;
+    --pf-text: #17233B;
+    --pf-muted: #526075;
+    --pf-border: #E8ECF4;
+}
+
+/* Global typography & light canvas */
+html, body, .stApp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    background-color: var(--pf-bg) !important;
+    color: var(--pf-text) !important;
+}
+
+.stApp p, .stApp label, .stApp input, .stApp textarea, .stApp select, .stApp button {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Hide Streamlit decorative chrome while keeping sidebar toggle accessible */
+#MainMenu, footer, [data-testid="stDecoration"] {
+    visibility: hidden;
+    height: 0;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1260px !important;
+}
+
+/* Collapsible Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: var(--pf-card) !important;
+    border-right: 1px solid var(--pf-border) !important;
+}
+
+section[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1.15rem !important;
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+}
+
+.pf-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0.35rem 0.95rem 0.35rem;
+    border-bottom: 1px solid var(--pf-border);
+    margin-bottom: 0.9rem;
+}
+
+.pf-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--pf-navy);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(36, 59, 138, 0.22);
+}
+
+.pf-brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--pf-text);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.pf-brand-sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--pf-muted);
+    margin-top: 0.1rem;
+}
+
+.pf-nav-section {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pf-muted);
+    padding: 0.35rem 0.45rem 0.35rem 0.45rem;
+    margin-top: 0.25rem;
+}
+
+/* Sidebar navigation buttons */
+section[data-testid="stSidebar"] .stButton > button {
+    width: 100%;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    border-radius: 9px !important;
+    padding: 0.52rem 0.75rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--pf-muted) !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background: var(--pf-bg) !important;
+    color: var(--pf-text) !important;
+    border-color: var(--pf-border) !important;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: #EEF2FF !important;
+    color: var(--pf-navy) !important;
+    font-weight: 600 !important;
+    border-color: #DCE3FA !important;
+}
+
+.pf-sidebar-footer {
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--pf-border);
+}
+
+.pf-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    background: var(--pf-bg);
+    border: 1px solid var(--pf-border);
+    margin-top: 0.6rem;
+}
+
+.pf-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #EEF2FF;
+    color: var(--pf-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pf-status-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: #F0FDF6;
+    border: 1px solid #D1FAE5;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #15803D;
+    margin-top: 0.55rem;
+}
+
+.pf-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pf-green);
+    display: inline-block;
+    margin-right: 0.4rem;
+}
+
+/* Page header */
+.pf-header {
+    margin-bottom: 1.25rem;
+}
+
+.pf-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pf-indigo);
+    margin-bottom: 0.25rem;
+}
+
+.pf-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--pf-text);
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.pf-subtitle {
+    font-size: 0.94rem;
+    color: var(--pf-muted);
+    margin: 0.28rem 0 0 0;
+}
+
+/* Generic SaaS Card & Scoped Bordered Containers (st.container(border=True, key="card_*")) */
+.pf-card,
+div[class*="st-key-card_"] {
+    background: var(--pf-card) !important;
+    border: 1px solid var(--pf-border) !important;
+    border-radius: 12px !important;
+    padding: 1.1rem 1.25rem !important;
+    box-shadow: 0 1px 3px rgba(23, 35, 59, 0.04) !important;
+    margin-bottom: 1rem !important;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.pf-card:hover,
+div[class*="st-key-card_"]:hover {
+    box-shadow: 0 4px 12px rgba(23, 35, 59, 0.06) !important;
+}
+
+.pf-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--pf-text);
+    margin-bottom: 0.85rem;
+}
+
+/* KPI Metric Card */
+.pf-kpi {
+    background: var(--pf-card);
+    border: 1px solid var(--pf-border);
+    border-radius: 12px;
+    padding: 1.05rem 1.15rem;
+    box-shadow: 0 1px 3px rgba(23, 35, 59, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    height: 100%;
+}
+
+.pf-kpi:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(23, 35, 59, 0.06);
+    border-color: #D5DDF0;
+}
+
+.pf-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+}
+
+.pf-kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--pf-muted);
+}
+
+.pf-kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pf-tone-navy { background: #EEF2FF; color: var(--pf-navy); }
+.pf-tone-indigo { background: #EEF2FF; color: var(--pf-indigo); }
+.pf-tone-amber { background: #FEF7E0; color: #8A6000; }
+.pf-tone-green { background: #E9FBF2; color: #15803D; }
+.pf-tone-red { background: #FDECEC; color: #B91C1C; }
+.pf-tone-slate { background: #F1F5F9; color: #475569; }
+
+.pf-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--pf-text);
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.pf-kpi-sub {
+    font-size: 0.78rem;
+    color: var(--pf-muted);
+    margin-top: 0.35rem;
+}
+
+/* Status Pill Badges */
+.pf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.pf-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Order Summary Card */
+.pf-summary-card {
+    background: var(--pf-card);
+    border: 1px solid var(--pf-border);
+    border-radius: 12px;
+    padding: 1.3rem 1.35rem;
+    box-shadow: 0 4px 14px rgba(23, 35, 59, 0.05);
+    margin-bottom: 0.9rem;
+}
+
+.pf-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--pf-border);
+    font-size: 0.88rem;
+}
+
+.pf-summary-row:last-of-type {
+    border-bottom: none;
+}
+
+.pf-summary-key {
+    color: var(--pf-muted);
+    font-weight: 500;
+}
+
+.pf-summary-val {
+    color: var(--pf-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.pf-total-banner {
+    background: var(--pf-bg);
+    border: 1px solid var(--pf-border);
+    border-radius: 10px;
+    padding: 0.95rem 1rem;
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.pf-total-amount {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--pf-navy);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+/* Progress Timeline */
+.pf-timeline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--pf-border);
+    overflow-x: auto;
+}
+
+.pf-tl-step {
+    flex: 1;
+    min-width: 108px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+
+.pf-tl-node {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    z-index: 1;
+    margin-bottom: 0.45rem;
+}
+
+.pf-tl-done .pf-tl-node {
+    background: #E9FBF2;
+    color: var(--pf-green);
+    border: 1.5px solid var(--pf-green);
+}
+
+.pf-tl-active .pf-tl-node {
+    background: var(--pf-navy);
+    color: #FFFFFF;
+    border: 2px solid #C7D2FE;
+    box-shadow: 0 0 0 4px rgba(69, 99, 217, 0.16);
+}
+
+.pf-tl-upcoming .pf-tl-node {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1.5px solid #CBD5E1;
+}
+
+.pf-tl-label {
+    font-size: 0.76rem;
+    line-height: 1.25;
+}
+
+.pf-tl-done .pf-tl-label {
+    color: #15803D;
+    font-weight: 600;
+}
+
+.pf-tl-active .pf-tl-label {
+    color: var(--pf-navy);
+    font-weight: 700;
+}
+
+.pf-tl-upcoming .pf-tl-label {
+    color: #475569;
+    font-weight: 500;
+}
+
+/* Highlighted Currently Printing Card */
+.pf-printing-highlight {
+    background: #FFFFFF;
+    border: 1.5px solid #F3D17A;
+    border-left: 4px solid var(--pf-amber);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 3px 10px rgba(229, 160, 0, 0.08);
+    margin-bottom: 0.85rem;
+}
+
+.pf-queue-row-card {
+    background: #FFFFFF;
+    border: 1px solid var(--pf-border);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 0.55rem;
+    display: grid;
+    grid-template-columns: 70px 1.2fr 1fr 0.8fr 1fr 1.1fr;
+    gap: 0.75rem;
+    align-items: center;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pf-queue-row-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 3px 10px rgba(23, 35, 59, 0.04);
+}
+
+.pf-pos-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 30px;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    background: #EEF2FF;
+    color: var(--pf-navy);
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Empty State */
+.pf-empty {
+    background: var(--pf-card);
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: var(--pf-muted);
+    margin-bottom: 1rem;
+}
+
+.pf-empty-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--pf-bg);
+    color: var(--pf-indigo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+}
+
+/* Buttons & Inputs Polish */
+.stButton > button {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 0.5rem 1rem !important;
+    transition: all 0.15s ease !important;
+}
+
+.stButton > button[kind="primary"] {
+    background-color: var(--pf-navy) !important;
+    border-color: var(--pf-navy) !important;
+    color: #FFFFFF !important;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background-color: #1C3073 !important;
+    border-color: #1C3073 !important;
+}
+
+.stButton > button[kind="secondary"] {
+    background-color: var(--pf-card) !important;
+    border: 1px solid var(--pf-border) !important;
+    color: var(--pf-text) !important;
+}
+
+.stButton > button[kind="secondary"]:hover {
+    background-color: var(--pf-bg) !important;
+    border-color: #CBD5E1 !important;
+}
+
+div[data-baseweb="input"] > div,
+div[data-baseweb="select"] > div {
+    border-radius: 9px !important;
+    border-color: var(--pf-border) !important;
+    background-color: var(--pf-card) !important;
+}
+
+div[data-testid="stDataFrame"] {
+    background: var(--pf-card);
+    border: 1px solid var(--pf-border);
+    border-radius: 12px;
+    padding: 0.25rem;
+}
+
+.pf-ticket-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    color: var(--pf-navy);
+}
+
+.pf-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    background: #FFFFFF;
+    border: 1px solid var(--pf-border);
+    border-left: 3.5px solid var(--pf-indigo);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.86rem;
+    color: var(--pf-muted);
+    margin: 0.75rem 0 1.15rem 0;
+}
+
+/* One-time Pickup PIN Reveal Card */
+.pf-pin-reveal {
+    background: #FFFFFF;
+    border: 1.5px solid #C7D2FE;
+    border-left: 4px solid var(--pf-navy);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin: 0.85rem 0;
+    box-shadow: 0 4px 12px rgba(36, 59, 138, 0.07);
+}
+
+.pf-pin-digits {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--pf-navy);
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    border-radius: 10px;
+    padding: 0.45rem 0.95rem 0.45rem 1.2rem;
+    margin: 0.45rem 0;
+}
+
+/* Audit History Timeline */
+.pf-audit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.5rem;
+}
+
+.pf-audit-item {
+    background: #FFFFFF;
+    border: 1px solid var(--pf-border);
+    border-left: 3px solid var(--pf-indigo);
+    border-radius: 9px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.84rem;
+}
+
+.pf-audit-item-warn {
+    border-left-color: var(--pf-amber);
+    background: #FFFDF7;
+}
+
+.pf-audit-item-danger {
+    border-left-color: var(--pf-red);
+    background: #FFF9F9;
+}
+
+.pf-audit-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .pf-queue-row-card {
+        grid-template-columns: 1fr 1fr;
+    }
+    .pf-total-banner {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .pf-title {
+        font-size: 1.35rem;
+    }
+}

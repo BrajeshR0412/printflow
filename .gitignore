@@ -1,0 +1,27 @@
+# Python virtual environments and cache
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local SQLite databases (auto-generated at runtime)
+*.db
+*.sqlite
+*.sqlite3
+
+# Streamlit local secrets and environment files (never commit passwords)
+.streamlit/secrets.toml
+.env
+*.env
+.env*
+.env.*
+
+# Non-deliverable docs & OS/IDE files
+guidelines.pdf
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
